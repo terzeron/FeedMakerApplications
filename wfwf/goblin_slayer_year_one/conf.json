@@ -4,10 +4,12 @@
       "num_retries": 3,
       "retry_sleep": 5,
       "encoding": "cp949",
+      "is_completed": true,
       "ignore_old_list": true,
-      "item_capture_script": "../capture_item_wfwf.py -n 10",
+      "item_capture_script": "../capture_item_wfwf.py -n 1000",
       "list_url_list": [
-        "https://wfwf528.com/cl?toon=12739"
+        "https://wfwf531.com/cl?toon=12739",
+        "https://wfwf531.com/cl?toon=12739&s=n&pg=2"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 1,
@@ -31,7 +33,7 @@
       "generator": "Terzeron's Feed Generator",
       "language": "ko",
       "link": "https://terzeron.com/goblin_slayer_year_one.xml",
-      "title": "고블린 슬레이어 이어 원::늑대닷컴",
+      "title": "고블린 슬레이어 - 이어 원::늑대닷컴",
       "url_prefix_for_guid": "https://wfwf24.com"
     }
   }
