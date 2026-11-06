@@ -13,7 +13,8 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/manhwa/25260"
+        "https://sbxh9.com/manhwa/25260",
+        "https://sbxh9.com/manhwa/25260?epage=2"
       ],
       "sort_field_pattern": " (\\d+)화",
       "unit_size_per_day": 2,
