@@ -3,7 +3,7 @@
     "collection": {
       "ignore_old_list": true,
       "is_completed": false,
-      "item_capture_script": "../capture_item_sbxh.py -n 10",
+      "item_capture_script": "../capture_item_sbxh.py -n 1000",
       "render_js": true,
       "browser_fallback": [
         "camoufox",
