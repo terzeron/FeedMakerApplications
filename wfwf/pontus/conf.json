@@ -8,6 +8,7 @@
       "ignore_old_list": true,
       "item_capture_script": "../capture_item_wfwf.py -n 1000",
       "list_url_list": [
+        "https://wfwf531.com/list?toon=8188&s=n&pg=2",
         "https://wfwf531.com/list?toon=8188"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
