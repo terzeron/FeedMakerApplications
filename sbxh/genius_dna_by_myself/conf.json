@@ -13,7 +13,8 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/webtoon/8510"
+        "https://sbxh9.com/webtoon/8510",
+        "https://sbxh9.com/webtoon/8510?epage=2"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
