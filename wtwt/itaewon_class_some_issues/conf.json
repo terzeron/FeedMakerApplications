@@ -9,7 +9,7 @@
       "list_url_list": [
         "https://wftoon236.com/list?toon=6"
       ],
-      "post_process_script_list (copy)": [
+      "post_process_script_list": [
         "/usr/bin/grep -E '(2부 (12|16|17|19)화|3부 (9|10)화)'"
       ],
       "num_retries": 3,
