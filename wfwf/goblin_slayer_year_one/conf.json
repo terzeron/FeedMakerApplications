@@ -6,10 +6,9 @@
       "encoding": "cp949",
       "is_completed": true,
       "ignore_old_list": true,
-      "item_capture_script": "../capture_item_wfwf.py -n 1000",
+      "item_capture_script": "../capture_item_wfwf.py -n 10",
       "list_url_list": [
-        "https://wfwf534.com/cl?toon=12739",
-        "https://wfwf534.com/cl?toon=12739&s=n&pg=2"
+        "https://wfwf534.com/cl?toon=12739"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 1,
