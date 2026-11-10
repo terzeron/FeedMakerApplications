@@ -8,8 +8,7 @@
       "ignore_old_list": true,
       "item_capture_script": "../capture_item_wfwf.py -n 1000",
       "list_url_list": [
-        "https://wfwf531.com/list?toon=1122",
-        "https://wfwf531.com/list?toon=1122"
+        "https://wfwf534.com/list?toon=1122"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 1,
@@ -24,7 +23,7 @@
       "encoding": "cp949",
       "post_process_script_list": [
         "download_image.py",
-        "merge_and_split.py -H 4320 -w 200 -b 20 -t 0.01 -a 1 -c blackorwhite -q 75",
+        "merge_and_split.py -H 4320 -w 200 -b 10 -t 0.01 -a 10 -c blackorwhite -q 75",
         "../remove_anchor_images.sh"
       ]
     },
