@@ -15,7 +15,7 @@
       "list_url_list": [
         "https://sbxh9.com/manhwa/4116"
       ],
-      "post_process_script_list (copy)": [
+      "post_process_script_list": [
         "/usr/bin/grep -E \"38-2\""
       ],
       "sort_field_pattern": "\\t(\\d+)",
