@@ -4,7 +4,7 @@
       "encoding": "cp949",
       "ignore_old_list": true,
       "is_completed": true,
-      "item_capture_script": "../capture_item_wtwt.py -n 1000",
+      "item_capture_script": "../capture_item_wtwt.py -n 10",
       "list_url_list": [
         "https://wftoon236.com/cl?toon=15736"
       ],
