@@ -7,7 +7,8 @@
       "ignore_old_list": true,
       "item_capture_script": "../capture_item_wfwf.py -n 1000",
       "list_url_list": [
-        "https://wfwf534.com/list?toon=5622"
+        "https://wfwf534.com/list?toon=5622",
+        "https://wfwf534.com/list?toon=5622&s=n&pg=2"
       ],
       "num_retries": 3,
       "sort_field_pattern": "num=(\\d+)\\t",
