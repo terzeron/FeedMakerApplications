@@ -3,10 +3,10 @@
     "collection": {
       "encoding": "cp949",
       "ignore_old_list": true,
-      "is_completed": false,
+      "is_completed": true,
       "item_capture_script": "../capture_item_wtwt.py -n 10",
       "list_url_list": [
-        "https://wftoon235.com/cl?toon=15736"
+        "https://wftoon236.com/cl?toon=15736"
       ],
       "num_retries": 2,
       "retry_sleep": 5,
@@ -24,7 +24,7 @@
       "encoding": "cp949",
       "post_process_script_list": [
         "download_image.py",
-        "merge_and_split.py -H 4320 -w 200 -b 20 -t 0.01 -a 1 -c blackorwhite -q 75"
+        "merge_and_split.py -H 4320 -w 200 -b 10 -t 0.01 -a 10 -c blackorwhite -q 75"
       ]
     },
     "rss": {
