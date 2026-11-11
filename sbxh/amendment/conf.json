@@ -15,6 +15,9 @@
       "list_url_list": [
         "https://sbxh9.com/webtoon/822570"
       ],
+      "post_process_script_list (copy 2)": [
+        "/usr/bin/grep -E '()'"
+      ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
       "num_retries": 3,
