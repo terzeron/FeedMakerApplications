@@ -1,0 +1,39 @@
+{
+  "configuration": {
+    "collection": {
+      "num_retries": 3,
+      "retry_sleep": 5,
+      "encoding": "cp949",
+      "is_completed": true,
+      "ignore_old_list": true,
+      "item_capture_script": "../capture_item_wfwf.py -n 1000",
+      "list_url_list": [
+        "https://wfwf535.com/list?toon=76524"
+      ],
+      "sort_field_pattern": "num=(\\d+)\\t",
+      "unit_size_per_day": 1,
+      "window_size": 10
+    },
+    "extraction": {
+      "force_sleep_between_articles": true,
+      "threshold_to_remove_html_with_incomplete_image": 5,
+      "element_class_list": [
+        "vimg-area"
+      ],
+      "encoding": "cp949",
+      "post_process_script_list": [
+        "download_image.py",
+        "merge_and_split.py -H 4320 -w 200 -b 10 -t 0.01 -a 10 -c blackorwhite -q 75",
+        "../remove_anchor_images.sh"
+      ]
+    },
+    "rss": {
+      "copyright": "Copyright (c) 늑대닷컴. All rights reserved.",
+      "generator": "Terzeron's Feed Generator",
+      "language": "ko",
+      "link": "https://terzeron.com/blood_rain_zero.xml",
+      "title": "블러드레인 제로 :: 늑대닷컴",
+      "url_prefix_for_guid": "https://wfwf24.com"
+    }
+  }
+}
