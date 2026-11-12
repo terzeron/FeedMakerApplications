@@ -16,7 +16,7 @@
         "https://sbxh9.com/webtoon/3149"
       ],
       "post_process_script_list": [
-        "/usr/bin/grep -E ' (8|9|12|13)화'"
+        "/usr/bin/grep -E ' (08|09|12|13)화'"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
