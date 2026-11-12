@@ -13,7 +13,8 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/webtoon/3149"
+        "https://sbxh9.com/webtoon/3149",
+        "https://sbxh9.com/webtoon/3149?epage=2"
       ],
       "post_process_script_list": [
         "/usr/bin/grep -E ' (08|09|12|13)화'"
