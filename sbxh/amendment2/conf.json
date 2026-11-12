@@ -16,7 +16,7 @@
         "https://sbxh9.com/webtoon/662774"
       ],
       "post_process_script_list": [
-        "/usr/bin/grep -E '2부 (92|93)화'"
+        "/usr/bin/grep -E '2부 34화'"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
