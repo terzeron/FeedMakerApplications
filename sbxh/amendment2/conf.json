@@ -13,7 +13,7 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/webtoon/662774"
+        "https://sbxh9.com/webtoon/662774?epage=2"
       ],
       "post_process_script_list": [
         "/usr/bin/grep -E '2부 34화'"
