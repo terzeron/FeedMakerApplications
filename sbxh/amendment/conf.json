@@ -13,10 +13,10 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/manhwa/8470"
+        "https://sbxh9.com/webtoon/3149"
       ],
       "post_process_script_list": [
-        "/usr/bin/grep -E '(01|09|12)권'"
+        "/usr/bin/grep -E ' (8|9|12|13)화'"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
@@ -42,7 +42,7 @@
       "generator": "Terzeron's Feed Generator",
       "language": "ko",
       "link": "https://terzeron.com/amendment.xml",
-      "title": "sbxh 친미 보충 ::뉴토끼",
+      "title": "sbxh FFF급 보충 ::뉴토끼",
       "url_prefix_for_guid": "https://sbxh9.com"
     }
   }
