@@ -17,7 +17,8 @@
       "referer": "https://webtoon.kakao.com",
       "post_process_script_list": [
         "./post_process.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "copyright": "Copyright (c) Kakao Entertainment. All rights reserved.",

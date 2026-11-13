@@ -26,7 +26,8 @@
       "referer": "https://page.kakao.com/",
       "post_process_script_list": [
         "./post_process.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "카카오페이지 웹툰목록 :: 카카오",
