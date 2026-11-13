@@ -8,27 +8,28 @@ import getopt
 from typing import List, Optional, Tuple
 from bin.feed_maker_util import IO
 
-# sbxh(뉴토끼 계열) 목록 페이지는 og:url/canonical이 죽은 미러(sbxh6 등,
-# 텔레그램 주소 채널로 redirect)를 가리키므로 url prefix로 쓸 수 없다.
-# 실제 접속 가능한 도메인을 기본값으로 두고 -u 로 override 한다.
-DEFAULT_URL_PREFIX = "https://sbxh9.com"
+# 뉴토끼 목록 페이지의 og:url/canonical은 죽은 미러를 가리킬 수 있으므로
+# url prefix로 쓰지 않는다. 실제 접속 가능한 도메인을 기본값으로 두고
+# -u 로 override 한다.
+DEFAULT_URL_PREFIX = "https://newtoki1.org"
 
-# Next.js SSR HTML은 한 줄이 매우 길어 line 단위 상태머신 대신 전체 blob에
-# 정규식을 적용한다. class="ep-row-v2-link" anchor 안의 href와, 그 뒤
-# ep-row-v2-title > strong 텍스트를 (link, title)로 짝짓는다.
-# 사이트가 anchor 속성 순서를 바꾸고(href가 class 앞) data-ntk-soft-link
-# 같은 속성을 추가해도 깨지지 않도록, class 존재는 lookahead로 확인하고
-# href는 태그 내 위치와 무관하게 뽑는다.
+# 회차 목록은 <li class="list-item"> 하나가 한 회차다. 사이트가 매긴 전역
+# 회차 번호는 wr-num, 링크와 제목은 a.item-subject 에 있다. 제목 뒤에는
+# 댓글·좋아요 수 span이 붙으므로 첫 태그 앞 텍스트만 제목으로 쓴다.
+# 페이지 사이드바 등 다른 목록과 섞이지 않도록 list-item 블록 단위로 찾는다.
 _ITEM_PATTERN = re.compile(
-    r'<a\b(?=[^>]*\bclass="ep-row-v2-link")[^>]*\bhref="(?P<link>/(?:webtoon|manhwa)/\d+/[^"]+)"[^>]*>'
-    r'(?P<body>.*?)<div class="ep-row-v2-title"><strong>(?P<title>.*?)</strong>',
+    r'<li\b[^>]*\bclass="list-item"[^>]*>(?P<body>.*?)</li>',
     re.DOTALL,
+)
+_LINK_PATTERN = re.compile(
+    r'<a\b(?=[^>]*\bclass="item-subject")[^>]*\bhref="(?P<link>/(?:webtoon|manhwa)/\d+/[^"]+)"[^>]*>'
+    r'(?P<title>[^<]*)',
 )
 
 # 목록은 페이지(?epage=N)마다 따로 이 스크립트에 들어오므로 페이지 안에서
-# 센 번호는 페이지끼리 겹친다. 사이트가 매긴 전역 회차 번호(ep-row-v2-no)를
+# 센 번호는 페이지끼리 겹친다. 사이트가 매긴 전역 회차 번호(wr-num)를
 # 일련번호로 쓰고, 없을 때만 페이지 내 역순 번호로 대신한다.
-_NO_PATTERN = re.compile(r'<span class="ep-row-v2-no">\s*(\d+)\s*</span>')
+_NO_PATTERN = re.compile(r'<div class="wr-num">\s*(\d+)\s*</div>')
 
 
 def parse_args(argv: List[str]) -> Tuple[int, str]:
@@ -47,14 +48,18 @@ def parse_args(argv: List[str]) -> Tuple[int, str]:
 def parse_feed_list(
     content: str, url_prefix: str
 ) -> List[Tuple[str, str, Optional[int]]]:
-    """전체 HTML에서 ep-row-v2-link/no/title를 짝지어 (link, title, 사이트 회차 번호) 목록을 만든다."""
+    """전체 HTML에서 list-item의 wr-num/item-subject를 짝지어 (link, title, 사이트 회차 번호) 목록을 만든다."""
     result_list: List[Tuple[str, str, Optional[int]]] = []
     for m in _ITEM_PATTERN.finditer(content):
-        no_match = _NO_PATTERN.search(m.group("body"))
+        body = m.group("body")
+        link_match = _LINK_PATTERN.search(body)
+        if not link_match:
+            continue
+        no_match = _NO_PATTERN.search(body)
         no = int(no_match.group(1)) if no_match else None
-        link = url_prefix + m.group("link")
+        link = url_prefix + link_match.group("link")
         link = re.sub(r"&amp;", "&", link)
-        title = m.group("title")
+        title = link_match.group("title")
         title = re.sub(r"&nbsp;", " ", title)
         title = re.sub(r"\s+", " ", title).strip()
         result_list.append((link, title, no))
@@ -105,8 +110,8 @@ if __name__ == "__main__":
 
             def test_parse_args_url_prefix_override(self):
                 self.assertEqual(
-                    parse_args(["-u", "https://sbxh10.com/"]),
-                    (1000, "https://sbxh10.com"),
+                    parse_args(["-u", "https://newtoki2.org/"]),
+                    (1000, "https://newtoki2.org"),
                 )
 
             def test_parse_args_combined(self):
@@ -117,47 +122,47 @@ if __name__ == "__main__":
             # --- parse_feed_list ---
 
             def _item(self, link, title, no=1):
-                return f'<a class="ep-row-v2-link" href="{link}"><div class="ep-row-v2-thumb"><img src="x"/><span class="ep-row-v2-no">{no}</span></div><div class="ep-row-v2-body"><div class="ep-row-v2-title"><strong>{title}</strong></div></div></a>'
+                return f'<li class="list-item" data-index="{no}"><div class="wr-num">{no}</div><div class="wr-subject"><a rel="fd62fd8db7" href="{link}" class="item-subject">{title}<span class="theme-episode-title-metrics"><span class="theme-episode-title-metric is-comment" title="댓글 3"><i class="fa fa-commenting-o"></i>3</span></span></a><div class="item-details"><span>2026.11.02</span></div></div><div class="wr-date hidden-xs">2026.11.02</div></li>'
 
             def test_parse_feed_list_basic(self):
                 content = self._item(
-                    "/webtoon/57369982/1237502", "1년차 만렙 매니저 97화"
+                    "/webtoon/67137961/goodtoon-82274393522238", "군림천하 60화", 63
                 )
                 self.assertEqual(
                     parse_feed_list(content, DEFAULT_URL_PREFIX),
                     [
                         (
-                            "https://sbxh9.com/webtoon/57369982/1237502",
-                            "1년차 만렙 매니저 97화",
-                            1,
+                            "https://newtoki1.org/webtoon/67137961/goodtoon-82274393522238",
+                            "군림천하 60화",
+                            63,
                         )
                     ],
                 )
 
-            def test_parse_feed_list_nonnumeric_epid(self):
-                content = self._item(
-                    "/webtoon/57369982/kp-57369982-69705723", "1년차 만렙 매니저 196화"
-                )
+            def test_parse_feed_list_real_markup_with_whitespace(self):
+                # 실제 사이트 마크업: 줄바꿈·들여쓰기가 있고 제목 뒤에 댓글 수 span이 붙는다.
+                content = '''<li class="list-item" data-index="62">
+          <div class="wr-num">62</div>
+          <div class="wr-subject">
+            <a rel="fd62fd8db7" href="/webtoon/67137961/tkor5-1191795" class="item-subject">
+              군림천하 59화<span class="theme-episode-title-metrics"><span class="theme-episode-title-metric is-comment" title="댓글 3"><i class="fa fa-commenting-o"></i>3</span></span>
+            </a>
+          </div>
+        </li>'''
                 self.assertEqual(
                     parse_feed_list(content, DEFAULT_URL_PREFIX),
-                    [
-                        (
-                            "https://sbxh9.com/webtoon/57369982/kp-57369982-69705723",
-                            "1년차 만렙 매니저 196화",
-                            1,
-                        )
-                    ],
+                    [("https://newtoki1.org/webtoon/67137961/tkor5-1191795", "군림천하 59화", 62)],
                 )
 
             def test_parse_feed_list_multiple_preserves_order(self):
-                content = self._item("/webtoon/1/196", "196화") + self._item(
-                    "/webtoon/1/195", "195화"
+                content = self._item("/webtoon/1/196", "196화", 196) + self._item(
+                    "/webtoon/1/195", "195화", 195
                 )
                 self.assertEqual(
-                    parse_feed_list(content, "https://sbxh9.com"),
+                    parse_feed_list(content, "https://newtoki1.org"),
                     [
-                        ("https://sbxh9.com/webtoon/1/196", "196화", 1),
-                        ("https://sbxh9.com/webtoon/1/195", "195화", 1),
+                        ("https://newtoki1.org/webtoon/1/196", "196화", 196),
+                        ("https://newtoki1.org/webtoon/1/195", "195화", 195),
                     ],
                 )
 
@@ -166,47 +171,41 @@ if __name__ == "__main__":
                     "/webtoon/1/1", "  0097 -  1년차   만렙&nbsp;매니저 97화 "
                 )
                 self.assertEqual(
-                    parse_feed_list(content, "https://sbxh9.com"),
+                    parse_feed_list(content, "https://newtoki1.org"),
                     [
                         (
-                            "https://sbxh9.com/webtoon/1/1",
+                            "https://newtoki1.org/webtoon/1/1",
                             "0097 - 1년차 만렙 매니저 97화",
                             1,
                         )
                     ],
                 )
 
-            def test_parse_feed_list_href_before_class(self):
-                # 실제 사이트 마크업: href가 class 앞에 오고 data-ntk-soft-link 속성이 붙는다.
-                content = '<a href="/webtoon/59771249/1591484" class="ep-row-v2-link" data-ntk-soft-link=""><div class="ep-row-v2-thumb"><span class="ep-row-v2-no">136</span></div><div class="ep-row-v2-body"><div class="ep-row-v2-title"><strong>사신표월 시즌3 41화(시즌3 마지막화)</strong></div></div></a>'
-                self.assertEqual(
-                    parse_feed_list(content, DEFAULT_URL_PREFIX),
-                    [
-                        (
-                            "https://sbxh9.com/webtoon/59771249/1591484",
-                            "사신표월 시즌3 41화(시즌3 마지막화)",
-                            136,
-                        )
-                    ],
-                )
-
             def test_parse_feed_list_manhwa_path(self):
                 # 만화(/manhwa/) 목록도 웹툰(/webtoon/)과 같은 마크업을 쓴다.
-                content = '<a href="/manhwa/8470/68067" class="ep-row-v2-link" data-ntk-soft-link=""><div class="ep-row-v2-body"><div class="ep-row-v2-title"><strong>15권</strong></div></div></a>'
+                content = self._item("/manhwa/8470/68067", "15권", 15)
                 self.assertEqual(
                     parse_feed_list(content, DEFAULT_URL_PREFIX),
-                    [("https://sbxh9.com/manhwa/8470/68067", "15권", None)],
+                    [("https://newtoki1.org/manhwa/8470/68067", "15권", 15)],
                 )
 
             def test_parse_feed_list_missing_no_does_not_borrow_next_item(self):
-                # 번호 span이 없는 항목이 다음 항목의 번호를 가져가면 안 된다.
-                content = '<a href="/webtoon/1/2" class="ep-row-v2-link"><div class="ep-row-v2-body"><div class="ep-row-v2-title"><strong>2화</strong></div></div></a>' + self._item("/webtoon/1/1", "1화", 1)
+                # 번호 div가 없는 항목이 다음 항목의 번호를 가져가면 안 된다.
+                content = '<li class="list-item"><a href="/webtoon/1/2" class="item-subject">2화</a></li>' + self._item("/webtoon/1/1", "1화", 1)
                 self.assertEqual(
-                    parse_feed_list(content, "https://sbxh9.com"),
+                    parse_feed_list(content, "https://newtoki1.org"),
                     [
-                        ("https://sbxh9.com/webtoon/1/2", "2화", None),
-                        ("https://sbxh9.com/webtoon/1/1", "1화", 1),
+                        ("https://newtoki1.org/webtoon/1/2", "2화", None),
+                        ("https://newtoki1.org/webtoon/1/1", "1화", 1),
                     ],
+                )
+
+            def test_parse_feed_list_ignores_item_subject_outside_list_item(self):
+                # 사이드바 추천 목록 등 list-item 밖의 링크는 회차로 보지 않는다.
+                content = '<a href="/webtoon/2/9" class="item-subject">다른 작품</a>' + self._item("/webtoon/1/1", "1화", 1)
+                self.assertEqual(
+                    parse_feed_list(content, DEFAULT_URL_PREFIX),
+                    [("https://newtoki1.org/webtoon/1/1", "1화", 1)],
                 )
 
             def test_parse_feed_list_empty(self):

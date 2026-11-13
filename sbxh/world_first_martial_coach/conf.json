@@ -13,7 +13,7 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh10.com/webtoon/65653266"
+        "https://newtoki1.org/webtoon/65653266"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
@@ -26,7 +26,7 @@
       "simulate_scrolling": true,
       "threshold_to_remove_html_with_incomplete_image": 5,
       "element_class_list": [
-        "vw-imgs"
+        "theme-viewer-images"
       ],
       "post_process_script_list": [
         "download_image.py",
