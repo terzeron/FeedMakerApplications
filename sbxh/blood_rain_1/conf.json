@@ -15,7 +15,7 @@
       "list_url_list": [
         "https://sbxh9.com/webtoon/795542"
       ],
-      "post_process_script_list": [
+      "post_process_script_list (copy)": [
         "/usr/bin/grep -E 74화"
       ],
       "sort_field_pattern": "\\t(\\d+)",
