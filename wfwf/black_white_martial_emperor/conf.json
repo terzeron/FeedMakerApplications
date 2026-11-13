@@ -7,7 +7,7 @@
       "ignore_old_list": true,
       "item_capture_script": "../capture_item_wfwf.py -n 1",
       "list_url_list": [
-        "https://wfwf534.com/list?toon=71444"
+        "https://wfwf535.com/list?toon=71444"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 1,

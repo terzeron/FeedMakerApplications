@@ -5,7 +5,7 @@ import os
 import sys
 import re
 import getopt
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from bin.feed_maker_util import IO
 
 
@@ -19,12 +19,13 @@ def parse_args(argv: List[str]) -> int:
     return num_of_recent_feeds
 
 
-def parse_feed_list(line_list: List[str]) -> List[Tuple[str, str]]:
-    """og:url로 url prefix를 잡은 뒤 ep-item anchor/ep-title을 상태머신으로 추적해 (link, title) 목록을 만든다."""
+def parse_feed_list(line_list: List[str]) -> List[Tuple[str, str, Optional[int]]]:
+    """og:url로 url prefix를 잡은 뒤 ep-item anchor/ep-title을 상태머신으로 추적해 (link, title, data-num) 목록을 만든다."""
     link = ""
+    data_num: Optional[int] = None
     url_prefix = ""
     state = 0
-    result_list: List[Tuple[str, str]] = []
+    result_list: List[Tuple[str, str, Optional[int]]] = []
     for line in line_list:
         if state == 0:
             m = re.search(
@@ -41,6 +42,8 @@ def parse_feed_list(line_list: List[str]) -> List[Tuple[str, str]]:
             if m:
                 link = url_prefix + m.group("link")
                 link = re.sub(r"&amp;", "&", link)
+                m_num = re.search(r'data-num="(?P<num>\d+)"', line)
+                data_num = int(m_num.group("num")) if m_num else None
                 state = 2
         elif state == 2:
             m = re.search(
@@ -50,19 +53,24 @@ def parse_feed_list(line_list: List[str]) -> List[Tuple[str, str]]:
                 title = m.group("title")
                 title = re.sub(r"\s+", " ", title)
                 title = re.sub(r"&nbsp;", " ", title)
-                result_list.append((link, title))
+                result_list.append((link, title, data_num))
                 state = 1
     return result_list
 
 
 def render_lines(
-    result_list: List[Tuple[str, str]], num_of_recent_feeds: int
+    result_list: List[Tuple[str, str, Optional[int]]], num_of_recent_feeds: int
 ) -> List[str]:
-    """전체 개수에서 역순 번호를 매겨 'link\\t%03d. title' 라인 목록을 만든다."""
+    """'link\\t%03d. title' 라인 목록을 만든다.
+
+    list_url_list가 여러 페이지면 페이지마다 따로 실행되므로, 페이지 내 개수 기반
+    번호는 페이지끼리 겹친다. 사이트 고유 번호(data-num)가 있으면 그 값을 쓰고,
+    없을 때만 전체 개수에서 역순으로 센 번호를 쓴다.
+    """
     num = len(result_list)
     lines: List[str] = []
-    for link, title in result_list[:num_of_recent_feeds]:
-        lines.append("%s\t%03d. %s" % (link, num, title))
+    for link, title, data_num in result_list[:num_of_recent_feeds]:
+        lines.append("%s\t%03d. %s" % (link, data_num if data_num is not None else num, title))
         num -= 1
     return lines
 
@@ -105,7 +113,7 @@ if __name__ == "__main__":
                     '<meta property="og:url" content="https://wfwf.test/list?id=1" />'
                 ]
                 for link, title in items:
-                    lines.append(f'<a class="ep-item" href="{link}" data-num="1">')
+                    lines.append(f'<a class="ep-item" href="{link}">')
                     lines.append(f'<span class="ep-title">{title}</span>')
                 return lines
 
@@ -113,7 +121,7 @@ if __name__ == "__main__":
                 lines = self._page([("/cartoon/100", "Title One")])
                 self.assertEqual(
                     parse_feed_list(lines),
-                    [("https://wfwf.test/cartoon/100", "Title One")],
+                    [("https://wfwf.test/cartoon/100", "Title One", None)],
                 )
 
             def test_parse_feed_list_multiple(self):
@@ -121,8 +129,8 @@ if __name__ == "__main__":
                 self.assertEqual(
                     parse_feed_list(lines),
                     [
-                        ("https://wfwf.test/c/1", "T1"),
-                        ("https://wfwf.test/c/2", "T2"),
+                        ("https://wfwf.test/c/1", "T1", None),
+                        ("https://wfwf.test/c/2", "T2", None),
                     ],
                 )
 
@@ -133,7 +141,7 @@ if __name__ == "__main__":
                     '<span class="ep-title">T</span>',
                 ]
                 self.assertEqual(
-                    parse_feed_list(lines), [("https://wfwf.test/c/1&x=2&num=1", "T")]
+                    parse_feed_list(lines), [("https://wfwf.test/c/1&x=2&num=1", "T", None)]
                 )
 
             def test_parse_feed_list_collapses_title_whitespace(self):
@@ -144,7 +152,17 @@ if __name__ == "__main__":
                 ]
                 self.assertEqual(
                     parse_feed_list(lines),
-                    [("https://wfwf.test/c/1", "Hello World !")],
+                    [("https://wfwf.test/c/1", "Hello World !", None)],
+                )
+
+            def test_parse_feed_list_captures_data_num(self):
+                lines = [
+                    '<meta property="og:url" content="https://wfwf.test/list" />',
+                    '<a class="ep-item" href="/c/1" data-num="319">',
+                    '<span class="ep-title">T</span>',
+                ]
+                self.assertEqual(
+                    parse_feed_list(lines), [("https://wfwf.test/c/1", "T", 319)]
                 )
 
             def test_parse_feed_list_no_meta_returns_empty(self):
@@ -160,16 +178,29 @@ if __name__ == "__main__":
             # --- render_lines ---
 
             def test_render_lines_numbering_descends_from_total(self):
-                result = [("l1", "A"), ("l2", "B"), ("l3", "C")]
+                result = [("l1", "A", None), ("l2", "B", None), ("l3", "C", None)]
                 self.assertEqual(
                     render_lines(result, 1000),
                     ["l1\t003. A", "l2\t002. B", "l3\t001. C"],
                 )
 
             def test_render_lines_limit_keeps_total_based_numbering(self):
-                result = [("l1", "A"), ("l2", "B"), ("l3", "C")]
+                result = [("l1", "A", None), ("l2", "B", None), ("l3", "C", None)]
                 # 전체 3개 기준으로 번호를 매기되 상위 2개만 출력
                 self.assertEqual(render_lines(result, 2), ["l1\t003. A", "l2\t002. B"])
+
+            def test_render_lines_uses_data_num_when_present(self):
+                # 여러 페이지로 나뉜 목록도 사이트 고유 번호를 쓰므로 번호가 겹치지 않는다
+                result = [("l1", "A", 319), ("l2", "B", 318)]
+                self.assertEqual(
+                    render_lines(result, 1000), ["l1\t319. A", "l2\t318. B"]
+                )
+
+            def test_render_lines_falls_back_per_item_without_data_num(self):
+                result = [("l1", "A", 50), ("l2", "B", None)]
+                self.assertEqual(
+                    render_lines(result, 1000), ["l1\t050. A", "l2\t001. B"]
+                )
 
             def test_render_lines_empty(self):
                 self.assertEqual(render_lines([], 1000), [])
@@ -204,9 +235,9 @@ if __name__ == "__main__":
                 self.assertEqual(
                     lines,
                     [
-                        "https://wfwf416.com/cv?toon=12235&num=64\t003. 검은사기 34권",
-                        "https://wfwf416.com/cv?toon=12235&num=63\t002. 검은사기 33권",
-                        "https://wfwf416.com/cv?toon=12235&num=62\t001. 검은사기 32권",
+                        "https://wfwf416.com/cv?toon=12235&num=64\t064. 검은사기 34권",
+                        "https://wfwf416.com/cv?toon=12235&num=63\t063. 검은사기 33권",
+                        "https://wfwf416.com/cv?toon=12235&num=62\t062. 검은사기 32권",
                     ],
                 )
 

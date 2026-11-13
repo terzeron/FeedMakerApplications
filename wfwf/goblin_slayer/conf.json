@@ -7,7 +7,7 @@
       "ignore_old_list": true,
       "item_capture_script": "../capture_item_wfwf.py -n 10",
       "list_url_list": [
-        "https://wfwf528.com/cl?toon=10543"
+        "https://wfwf535.com/cl?toon=10543"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 1,
@@ -22,7 +22,7 @@
       "encoding": "cp949",
       "post_process_script_list": [
         "download_image.py",
-        "merge_and_split.py -H 4320 -w 200 -b 20 -t 0.01 -a 1 -c blackorwhite -q 75",
+        "merge_and_split.py -H 4320 -w 200 -b 10 -t 0.01 -a 10 -c blackorwhite -q 75",
         "../remove_anchor_images.sh"
       ]
     },
