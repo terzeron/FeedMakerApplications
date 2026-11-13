@@ -26,7 +26,8 @@
         "video-sticky-scope",
         "main-img-box",
         "end-detail"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "네이버캐스트",

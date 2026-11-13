@@ -8,7 +8,8 @@
     "extraction": {
       "element_id_list": [
         "hview-container"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "네이버캐스트 모바일",

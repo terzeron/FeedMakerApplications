@@ -319,7 +319,8 @@
       "force_sleep_between_articles": true,
       "element_class_list": [
         "tm_end"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "오늘의뮤직::네이버뮤직",

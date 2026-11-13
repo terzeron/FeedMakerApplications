@@ -8,7 +8,8 @@
     "extraction": {
       "element_id_list": [
         "MCC"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "오늘의영화::네이버영화",

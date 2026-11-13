@@ -19,7 +19,8 @@
       ],
       "post_process_script_list": [
         "./post_process_naverwebtoon.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "네이버웹툰목록",
