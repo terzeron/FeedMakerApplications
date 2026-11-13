@@ -13,7 +13,7 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/webtoon/67137961"
+        "https://sbxh10.com/webtoon/67137961"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
@@ -30,7 +30,7 @@
       ],
       "post_process_script_list": [
         "download_image.py",
-        "merge_and_split.py -H 4320 -w 200 -b 20 -t 0.01 -a 1 -c blackorwhite -q 75"
+        "merge_and_split.py -H 4320 -w 200 -b 10 -t 0.01 -a 10 -c blackorwhite -q 75"
       ],
       "force_sleep_between_articles": true
     },

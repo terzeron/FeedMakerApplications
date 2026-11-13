@@ -5,7 +5,7 @@
       "is_completed": true,
       "item_capture_script": "../capture_item_sbxh_novel.py -n 1000",
       "list_url_list": [
-        "https://sbxh9.com/novel/58599"
+        "https://sbxh10.com/novel/58599"
       ],
       "render_js": false,
       "sort_field_pattern": "\\t(\\d+)\\.",
@@ -23,7 +23,8 @@
       ],
       "timeout": 60,
       "num_retries": 3,
-      "retry_sleep": 5
+      "retry_sleep": 5,
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "copyright": "Copyright (c) 뉴토끼. All rights reserved.",
