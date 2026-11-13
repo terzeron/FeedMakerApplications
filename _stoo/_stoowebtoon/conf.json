@@ -11,7 +11,8 @@
       "encoding": "cp949",
       "element_class_list": [
         "ct_topdesc"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "스투웹툰목록",

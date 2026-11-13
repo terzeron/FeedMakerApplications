@@ -14,7 +14,8 @@
       ],
       "post_process_script_list": [
         "../post_process_moneytoday.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "060특수부대::머니투데이",

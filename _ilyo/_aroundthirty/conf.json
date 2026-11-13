@@ -11,7 +11,8 @@
     "extraction": {
       "element_class_list": [
         "contentView"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "서른 즈음에::일요신문",

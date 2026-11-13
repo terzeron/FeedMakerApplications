@@ -13,7 +13,8 @@
       "encoding": "cp949",
       "element_class_list": [
         "art_body"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "쿠오바디스와 행로난::경향",

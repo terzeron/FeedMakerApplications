@@ -16,7 +16,8 @@
       "element_class_list": [
         "post_view",
         "post_body"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "반달가면::이글루스",

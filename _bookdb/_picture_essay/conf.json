@@ -35,7 +35,8 @@
       ],
       "post_process_script_list": [
         "download_image.py --replace-nbsp"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "정혜신의 그림에세이::BookDB",

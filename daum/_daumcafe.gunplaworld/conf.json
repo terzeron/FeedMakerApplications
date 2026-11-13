@@ -37,7 +37,8 @@
       ],
       "post_process_script_list": [
         "download_image.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "민봉기의 건프라월드",

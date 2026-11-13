@@ -9,7 +9,8 @@
     "extraction": {
       "element_path_list": [
         "/html/body/table[3]/tbody/tr/td/table[1]"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "베스트갤러리::포클",

@@ -11,7 +11,8 @@
       "encoding": "cp949",
       "element_id_list": [
         "contents"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "컴퓨터인터넷::용인디지털정보도서관",

@@ -30,7 +30,8 @@
         "download_image.py"
       ],
       "render_js": false,
-      "simulate_scrolling": false
+      "simulate_scrolling": false,
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "copyright": "Copyright (c) Torrentdia. All rights reserved.",

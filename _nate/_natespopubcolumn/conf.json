@@ -11,7 +11,8 @@
       "encoding": "cp949",
       "element_id_list": [
         "cntArea"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "스포츠칼럼::Nate스포츠",

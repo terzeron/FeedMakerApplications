@@ -10,7 +10,8 @@
       "encoding": "cp949",
       "element_class_list": [
         "comicDetailBox"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "머니투데이웹툰목록",

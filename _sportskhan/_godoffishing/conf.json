@@ -16,7 +16,8 @@
       ],
       "post_process_script_list": [
         "../post_process_sportskhan.pl"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "낚신::스포츠경향",

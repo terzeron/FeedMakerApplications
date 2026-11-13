@@ -11,7 +11,8 @@
     "extraction": {
       "element_class_list": [
         "contentView"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "적벽에 달리다::일요신문",

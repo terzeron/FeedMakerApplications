@@ -11,7 +11,8 @@
     "extraction": {
       "element_class_list": [
         "mw_basic_view_content"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "영화::토렌트알지",

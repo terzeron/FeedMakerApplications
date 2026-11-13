@@ -13,7 +13,8 @@
       "encoding": "cp949",
       "element_class_list": [
         "articleBody"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "보르코시건::메트로",

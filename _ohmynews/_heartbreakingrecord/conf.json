@@ -35,7 +35,8 @@
     "extraction": {
       "element_class_list": [
         "article_view"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "단장기::오마이뉴스",

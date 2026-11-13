@@ -14,7 +14,8 @@
       ],
       "post_process_script_list": [
         "../post_process_ohmynews.pl"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "레드칼리프 역사유감::오마이뉴스",

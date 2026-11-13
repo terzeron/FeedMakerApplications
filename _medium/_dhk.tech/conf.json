@@ -10,7 +10,8 @@
       "render_js": true,
       "element_path_list": [
         "//*[@id=\"root\"]/div/article/div"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "요기요 기술 블로그",

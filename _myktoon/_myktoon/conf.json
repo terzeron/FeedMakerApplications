@@ -12,7 +12,8 @@
       "element_class_list": [
         "thmb",
         "summary"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "케이툰웹툰목록",

@@ -10,7 +10,8 @@
       "encoding": "cp949",
       "element_class_list": [
         "article_title"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "스포츠경향웹툰목록",

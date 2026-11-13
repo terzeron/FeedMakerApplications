@@ -8,7 +8,8 @@
     "extraction": {
       "element_class_list": [
         "cartoon_banner"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "스포츠동아웹툰목록",

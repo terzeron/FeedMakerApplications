@@ -15,7 +15,8 @@
     "extraction": {
       "element_class_list": [
         "view_content"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "사이언스타임즈",

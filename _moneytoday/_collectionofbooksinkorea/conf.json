@@ -16,7 +16,8 @@
       ],
       "post_process_script_list": [
         "../post_process_moneytoday.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "해동총화::머니투데이",

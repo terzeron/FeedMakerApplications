@@ -9,7 +9,8 @@
     "extraction": {
       "element_id_list": [
         "news_content"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "정훈이만화::씨네21",

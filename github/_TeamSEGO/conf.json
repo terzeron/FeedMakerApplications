@@ -12,7 +12,8 @@
       "bypass_element_extraction": true,
       "post_process_script_list": [
         "./markdown_to_html.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "주간 깃헙 트렌드::TeamSEGO",

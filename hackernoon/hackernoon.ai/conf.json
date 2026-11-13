@@ -9,7 +9,8 @@
     "extraction": {
       "force_sleep_between_articles": true,
       "bypass_element_extraction": true,
-      "post_process_script_list": ["../post_process_hackernoon.py"]
+      "post_process_script_list": ["../post_process_hackernoon.py"],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "AI :: Hackernoon",

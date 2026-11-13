@@ -94,7 +94,8 @@
     "extraction": {
       "element_class_list": [
         "hentry"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "꿈의 함대::이글루스",

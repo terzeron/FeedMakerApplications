@@ -15,7 +15,8 @@
       "element_class_list": [
         "cardBooks"
       ],
-      "force_sleep_between_articles": true
+      "force_sleep_between_articles": true,
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "copyright": "Copyright (c) zlibrary. All rights reserved.",
