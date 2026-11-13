@@ -18,7 +18,8 @@
       ],
       "post_process_script_list": [
         "download_image.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "프라모델 캐릭터모형 갤러리::루리웹",

@@ -14,7 +14,8 @@
       "element_class_list": [
         "topic-info",
         "content-container"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "copyright": "Copyright (c) mmzone.com. All Rights Reserved",

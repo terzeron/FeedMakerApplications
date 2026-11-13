@@ -20,7 +20,8 @@
       "post_process_script_list": [
         "../../naver/post_process_navercafe.py",
         "download_image.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "ignore_broken_link": "always",
