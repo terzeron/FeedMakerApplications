@@ -13,7 +13,8 @@
       ],
       "post_process_script_list": [
         "./post_process_reactivex.py"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "ReactiveX",

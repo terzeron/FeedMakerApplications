@@ -14,7 +14,8 @@
     "extraction": {
       "element_class_list": [
         "pr-4"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "Hugging Face 트렌딩 논문",

@@ -11,7 +11,8 @@
       "item_capture_script": "../capture_item_from_rss.py -t -n 10"
     },
     "extraction": {
-      "bypass_element_extraction": true
+      "bypass_element_extraction": true,
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "High Scalability",

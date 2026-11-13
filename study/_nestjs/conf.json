@@ -14,7 +14,8 @@
       "render_js": true,
       "element_class_list": [
         "content"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "NestJS",

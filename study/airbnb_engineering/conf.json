@@ -9,7 +9,8 @@
       "item_capture_script": "../capture_item_from_rss.py -t -c -n 10 -x \"Personalization without user identity,Beyond synthetic testing\""
     },
     "extraction": {
-      "bypass_element_extraction": true
+      "bypass_element_extraction": true,
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "Airbnb Engineering",

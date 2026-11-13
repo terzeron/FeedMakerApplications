@@ -12,7 +12,8 @@
       "force_sleep_between_articles": true,
       "element_id_list": [
         "main"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "Baeldung",

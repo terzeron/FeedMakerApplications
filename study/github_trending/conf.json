@@ -15,7 +15,8 @@
     "extraction": {
       "element_class_list": [
         "markdown-body"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "GitHub 급상승 저장소",

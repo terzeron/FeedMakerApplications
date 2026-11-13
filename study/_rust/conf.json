@@ -12,7 +12,8 @@
       "render_js": true,
       "element_class_list": [
         "page-inner"
-      ]
+      ],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "Rust",

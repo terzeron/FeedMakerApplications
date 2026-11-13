@@ -15,7 +15,8 @@
     },
     "extraction": {
       "render_js": true,
-      "element_class_list": ["article-a"]
+      "element_class_list": ["article-a"],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "ACM XRDS",

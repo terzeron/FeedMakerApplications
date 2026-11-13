@@ -15,7 +15,8 @@
     "extraction": {
       "render_js": true,
       "browser_fallback": ["cloakbrowser"],
-      "element_class_list": ["container"]
+      "element_class_list": ["container"],
+      "threshold_to_remove_html_with_incomplete_image": 0
     },
     "rss": {
       "title": "ACM Queue",
