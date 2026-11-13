@@ -13,9 +13,9 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://newtoki1.org/webtoon/733413",
-        "https://newtoki1.org/webtoon/697679",
-        "https://newtoki1.org/webtoon/697679?epage=2"
+        "https://sbxh9.com/webtoon/733413",
+        "https://sbxh9.com/webtoon/697679",
+        "https://sbxh9.com/webtoon/697679?epage=2"
       ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
@@ -28,7 +28,7 @@
       "simulate_scrolling": true,
       "threshold_to_remove_html_with_incomplete_image": 5,
       "element_class_list": [
-        "theme-viewer-images"
+        "vw-imgs"
       ],
       "post_process_script_list": [
         "download_image.py",
