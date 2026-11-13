@@ -5,7 +5,8 @@
       "retry_sleep": 5,
       "encoding": "cp949",
       "ignore_old_list": true,
-      "item_capture_script": "../capture_item_wfwf.py -n 1",
+      "is_completed (copy)": true,
+      "item_capture_script": "../capture_item_wfwf.py -n 1000",
       "list_url_list": [
         "https://wfwf535.com/list?toon=71444"
       ],
