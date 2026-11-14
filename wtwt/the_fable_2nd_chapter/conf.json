@@ -3,7 +3,7 @@
     "collection": {
       "encoding": "cp949",
       "ignore_old_list": true,
-      "is_completed": true,
+      "is_completed": false,
       "item_capture_script": "../capture_item_wtwt.py -n 10",
       "list_url_list": [
         "https://wftoon237.com/cl?toon=15736"
