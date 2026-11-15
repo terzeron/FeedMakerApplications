@@ -13,7 +13,7 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://sbxh9.com/webtoon/702?epage=3"
+        "https://sbxh9.com/webtoon/67137961"
       ],
       "post_process_script_list (copy 2)": [
         "/usr/bin/grep -E '(23|52)화)'"
