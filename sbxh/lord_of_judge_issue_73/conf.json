@@ -27,7 +27,7 @@
     "extraction": {
       "render_js": true,
       "simulate_scrolling": true,
-      "threshold_to_remove_html_with_incomplete_image": 5,
+      "threshold_to_remove_html_with_incomplete_image": 0,
       "element_class_list": [
         "vw-imgs"
       ],
