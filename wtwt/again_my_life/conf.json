@@ -6,7 +6,7 @@
       "encoding": "cp949",
       "ignore_old_list": true,
       "is_completed": true,
-      "item_capture_script": "../capture_item_wtwt.py -n 1",
+      "item_capture_script": "../capture_item_wtwt.py -n 1000",
       "list_url_list": [
         "https://wftoon237.com/list?toon=4469"
       ],
