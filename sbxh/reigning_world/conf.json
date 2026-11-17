@@ -15,9 +15,6 @@
       "list_url_list": [
         "https://sbxh9.com/webtoon/67137961"
       ],
-      "post_process_script_list (copy 2)": [
-        "/usr/bin/grep -E '(23|52)화)'"
-      ],
       "sort_field_pattern": "\\t(\\d+)",
       "unit_size_per_day": 2,
       "num_retries": 3,
