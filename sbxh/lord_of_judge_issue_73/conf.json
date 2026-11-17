@@ -15,7 +15,7 @@
       "list_url_list": [
         "https://sbxh9.com/webtoon/2418"
       ],
-      "post_process_script_list (copy 2)": [
+      "post_process_script_list": [
         "/usr/bin/grep -E '73화'"
       ],
       "sort_field_pattern": "\\t(\\d+)",
