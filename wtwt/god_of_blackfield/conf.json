@@ -7,7 +7,7 @@
       "is_completed": false,
       "item_capture_script": "../capture_item_wtwt.py -n 10",
       "list_url_list": [
-        "https://wftoon237.com/list?toon=4579"
+        "https://wftoon238.com/list?toon=4579"
       ],
       "num_retries": 3,
       "sort_field_pattern": "num=(\\d+)\\t",
@@ -15,7 +15,7 @@
       "window_size": 10
     },
     "extraction": {
-      "threshold_to_remove_html_with_incomplete_image": 5,
+      "threshold_to_remove_html_with_incomplete_image": 0,
       "force_sleep_between_articles": true,
       "element_class_list": [
         "wbody",
