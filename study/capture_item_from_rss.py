@@ -6,12 +6,13 @@ import sys
 import getopt
 from pathlib import Path
 from typing import Iterable, List, NamedTuple, Optional, Tuple
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from utils.translation import Translation
 from bin.feed_maker_util import Env, URL
 
 import feedparser
+import requests
 
 
 class Options(NamedTuple):
@@ -21,6 +22,7 @@ class Options(NamedTuple):
     exclusion_keywords: List[str]
     feed_dir: Optional[Path] = None
     save_content: bool = False
+    drop_dead_links: bool = False
 
 
 def _strip_query(url: str) -> str:
@@ -41,8 +43,9 @@ def parse_args(argv: List[str]) -> Options:
     exclusion_keywords: List[str] = []
     feed_dir: Optional[Path] = None
     save_content = False
+    drop_dead = False
 
-    optlist, _ = getopt.getopt(argv, "f:n:tsx:c")
+    optlist, _ = getopt.getopt(argv, "f:n:tsx:cd")
     for o, a in optlist:
         if o == "-f":
             feed_dir = Path(a)
@@ -56,6 +59,8 @@ def parse_args(argv: List[str]) -> Options:
             exclusion_keywords = parse_exclusion_keywords(a)
         elif o == "-c":
             save_content = True
+        elif o == "-d":
+            drop_dead = True
 
     return Options(
         num_of_recent_feeds,
@@ -64,6 +69,7 @@ def parse_args(argv: List[str]) -> Options:
         exclusion_keywords,
         feed_dir,
         save_content,
+        drop_dead,
     )
 
 
@@ -96,6 +102,53 @@ def collect_items(
         seen.add(link)
         result_list.append((link, title))
     return result_list
+
+
+DEAD_LINK_CHECK_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+)
+
+
+def is_dead_link(url: str, timeout: int = 10) -> bool:
+    """기사가 삭제된 링크인지 HEAD 요청으로 판정한다.
+
+    404/410이거나 사이트 루트로 리다이렉트하면 삭제된 기사로 본다
+    (예: hackernoon은 내려간 기사를 308 -> / 로 보낸다).
+    네트워크 오류·5xx는 일시 장애일 수 있으므로 살아 있는 것으로 본다.
+    """
+    try:
+        resp = requests.head(
+            url,
+            allow_redirects=False,
+            timeout=timeout,
+            headers={"User-Agent": DEAD_LINK_CHECK_UA},
+        )
+    except requests.RequestException:
+        return False
+    if resp.status_code in (404, 410):
+        return True
+    if 300 <= resp.status_code < 400:
+        location = resp.headers.get("Location", "")
+        if location and urlsplit(urljoin(url, location)).path in ("", "/"):
+            return True
+    return False
+
+
+def drop_dead_links(
+    result_list: List[Tuple[str, str]], num: int
+) -> List[Tuple[str, str]]:
+    """앞에서부터 살아 있는 링크만 num개까지 모은다. num개를 채우면 검사를 멈춘다."""
+    alive: List[Tuple[str, str]] = []
+    for link, title in result_list:
+        if len(alive) >= num:
+            break
+        # stderr에 링크를 남기지 않는다: Process.exec_cmd는 stderr에 "error"가
+        # 있으면 출력 전체를 버리므로 "...-error-..." 같은 slug가 위험하다.
+        if is_dead_link(link):
+            continue
+        alive.append((link, title))
+    return alive
 
 
 def _is_translation_failed(original_title: str, translated_title: str) -> bool:
@@ -188,7 +241,10 @@ def main() -> int:
     result_list = collect_items(
         feed.entries, opts.do_strip_query, opts.exclusion_keywords
     )
-    result_list = result_list[: opts.num_of_recent_feeds]
+    if opts.drop_dead_links:
+        result_list = drop_dead_links(result_list, opts.num_of_recent_feeds)
+    else:
+        result_list = result_list[: opts.num_of_recent_feeds]
 
     if opts.save_content and opts.feed_dir:
         for entry in feed.entries:
@@ -290,7 +346,9 @@ if __name__ == "__main__":
                 self.assertTrue(parse_args(["-c"]).save_content)
 
             def test_parse_args_combined(self):
-                opts = parse_args(["-n", "3", "-t", "-s", "-x", "AD,PR", "-c", "-f", "dir"])
+                opts = parse_args(
+                    ["-n", "3", "-t", "-s", "-x", "AD,PR", "-c", "-f", "dir"]
+                )
                 self.assertEqual(
                     opts, Options(3, True, True, ["AD", "PR"], Path("dir"), True)
                 )
@@ -615,13 +673,101 @@ if __name__ == "__main__":
                         ["-t"], [{"title": "Hello", "link": "http://a.test/1"}]
                     )
                 m.assert_called_once_with([("http://a.test/1", "Hello")])
+
+            # --- is_dead_link / drop_dead_links (-d) ---
+
+            @staticmethod
+            def _head_response(status, location=None):
+                resp = MagicMock()
+                resp.status_code = status
+                resp.headers = {"Location": location} if location else {}
+                return resp
+
+            def _is_dead(self, status, location=None):
+                with patch(
+                    "__main__.requests.head",
+                    return_value=self._head_response(status, location),
+                ):
+                    return is_dead_link("https://h.test/some-article")
+
+            def test_is_dead_link_200_alive(self):
+                self.assertFalse(self._is_dead(200))
+
+            def test_is_dead_link_redirect_to_root_relative(self):
+                self.assertTrue(self._is_dead(308, "/"))
+
+            def test_is_dead_link_redirect_to_root_absolute(self):
+                self.assertTrue(self._is_dead(301, "https://h.test/"))
+
+            def test_is_dead_link_redirect_to_other_path_alive(self):
+                self.assertFalse(self._is_dead(301, "/some-article-v2"))
+
+            def test_is_dead_link_404_410(self):
+                self.assertTrue(self._is_dead(404))
+                self.assertTrue(self._is_dead(410))
+
+            def test_is_dead_link_server_error_alive(self):
+                # 일시 장애로 정상 기사를 빼지 않는다.
+                self.assertFalse(self._is_dead(503))
+
+            def test_is_dead_link_network_error_alive(self):
+                import requests as _requests
+
+                with patch(
+                    "__main__.requests.head",
+                    side_effect=_requests.ConnectionError("x"),
+                ):
+                    self.assertFalse(is_dead_link("https://h.test/a"))
+
+            def test_parse_args_d(self):
+                self.assertTrue(parse_args(["-d"]).drop_dead_links)
+                self.assertFalse(parse_args([]).drop_dead_links)
+
+            def test_drop_dead_links_fills_up_to_num(self):
+                items = [("u1", "A"), ("u2", "B"), ("u3", "C"), ("u4", "D")]
+                with patch("__main__.is_dead_link", side_effect=lambda u: u == "u2"):
+                    self.assertEqual(
+                        drop_dead_links(items, 2), [("u1", "A"), ("u3", "C")]
+                    )
+
+            def test_drop_dead_links_stops_checking_after_num(self):
+                items = [("u1", "A"), ("u2", "B"), ("u3", "C")]
+                with patch("__main__.is_dead_link", return_value=False) as m:
+                    drop_dead_links(items, 1)
+                m.assert_called_once_with("u1")
+
+            def test_main_drop_dead_links(self):
+                with patch(
+                    "__main__.is_dead_link", side_effect=lambda u: u.endswith("/2")
+                ):
+                    _, lines = self._run_main(
+                        ["-d", "-n", "2"],
+                        [
+                            {"title": "A", "link": "http://a.test/1"},
+                            {"title": "B", "link": "http://a.test/2"},
+                            {"title": "C", "link": "http://a.test/3"},
+                        ],
+                    )
+                self.assertEqual(lines, ["http://a.test/1\tA", "http://a.test/3\tC"])
+
+            def test_main_no_link_check_by_default(self):
+                with patch("__main__.is_dead_link") as m:
+                    self._run_main([], [{"title": "A", "link": "http://a.test/1"}])
+                m.assert_not_called()
+
             def test_extract_content(self):
                 self.assertEqual(extract_content({}), "")
-                self.assertEqual(extract_content({"summary": "Summary text"}), "Summary text")
-                self.assertEqual(extract_content({"content": [{"value": "Content HTML"}]}), "Content HTML")
+                self.assertEqual(
+                    extract_content({"summary": "Summary text"}), "Summary text"
+                )
+                self.assertEqual(
+                    extract_content({"content": [{"value": "Content HTML"}]}),
+                    "Content HTML",
+                )
 
             def test_save_entry_content_if_needed(self):
                 import tempfile
+
                 with tempfile.TemporaryDirectory() as tmpdir:
                     feed_dir = Path(tmpdir) / "test_feed"
                     feed_dir.mkdir()
