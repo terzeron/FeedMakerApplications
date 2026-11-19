@@ -20,6 +20,7 @@
       "window_size": 10
     },
     "extraction": {
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
       "render_js": true,
       "simulate_scrolling": true,
       "threshold_to_remove_html_with_incomplete_image": 0,
@@ -37,7 +38,7 @@
       "generator": "Terzeron's Feed Generator",
       "language": "ko",
       "link": "https://terzeron.com/youngest_disciple_of_leader_of_martial_arts_world.xml",
-      "title": "군림천하 :: 블랙툰",
+      "title": "무림맹주 막내제자 :: 블랙툰",
       "url_prefix_for_guid": "https://blacktoon510.com"
     }
   }
