@@ -18,7 +18,7 @@
     },
     "extraction": {
       "force_sleep_between_articles": true,
-      "threshold_to_remove_html_with_incomplete_image": 0,
+      "threshold_to_remove_html_with_incomplete_image": 1,
       "element_class_list": [
         "vimg-area"
       ],
