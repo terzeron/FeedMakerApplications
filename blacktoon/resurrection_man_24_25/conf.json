@@ -11,7 +11,7 @@
         "rebrowser_playwright"
       ],
       "list_url_list": [
-        "https://blacktoon510.com/webtoon/4548.html"
+        "https://blacktoon510.com/webtoon/153.html"
       ],
       "post_process_script_list": [
         "/usr/bin/grep -E '시즌0 (24|25)화'"
