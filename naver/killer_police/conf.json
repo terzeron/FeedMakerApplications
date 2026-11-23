@@ -19,7 +19,7 @@
       "is_completed": true
     },
     "extraction": {
-      "threshold_to_remove_html_with_incomplete_image": 0,
+      "threshold_to_remove_html_with_incomplete_image": 1,
       "force_sleep_between_articles": true,
       "element_class_list": [
         "wt_viewer"
