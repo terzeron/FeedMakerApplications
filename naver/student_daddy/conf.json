@@ -3,12 +3,20 @@
     "collection": {
       "item_capture_script": "../capture_item_naverwebtoon.py -n 1000",
       "list_url_list": [
-        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC"
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=2",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=3",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=4",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=5",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=6",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=7",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=8",
+        "https://comic.naver.com/api/article/list?titleId=758662&sort=DESC&page=9"
       ],
       "sort_field_pattern": "no=(\\d+)\\t",
       "unit_size_per_day": 1,
       "render_js": false,
-      "is_completed": false
+      "is_completed": true
     },
     "extraction": {
       "threshold_to_remove_html_with_incomplete_image": 0,
