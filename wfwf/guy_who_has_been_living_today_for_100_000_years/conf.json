@@ -10,7 +10,8 @@
       "list_url_list": [
         "https://wfwf543.com/list?toon=7170",
         "https://wfwf543.com/list?toon=7170&s=n&pg=2",
-        "https://wfwf543.com/list?toon=7170&s=n&pg=3"
+        "https://wfwf543.com/list?toon=7170&s=n&pg=3",
+        "https://wfwf543.com/list?toon=7170&s=n&pg=4"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 2,
