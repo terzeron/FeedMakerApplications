@@ -6,7 +6,7 @@
       "encoding": "cp949",
       "ignore_old_list": true,
       "is_completed": true,
-      "item_capture_script": "../capture_item_wfwf.py -n 1",
+      "item_capture_script": "../capture_item_wfwf.py -n 1000",
       "list_url_list": [
         "https://wfwf543.com/list?toon=3941",
         "https://wfwf543.com/list?toon=3941&s=n&pg=2",
@@ -18,7 +18,7 @@
     },
     "extraction": {
       "force_sleep_between_articles": true,
-      "threshold_to_remove_html_with_incomplete_image": 0,
+      "threshold_to_remove_html_with_incomplete_image": 1,
       "element_class_list": [
         "vimg-area"
       ],
