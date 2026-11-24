@@ -6,7 +6,7 @@
       "encoding": "cp949",
       "ignore_old_list": true,
       "is_completed": true,
-      "item_capture_script": "../capture_item_wtwt.py -n 0",
+      "item_capture_script": "../capture_item_wtwt.py -n 1000",
       "list_url_list": [
         "https://wftoon238.com/list?toon=73915"
       ],
@@ -15,7 +15,7 @@
       "window_size": 10
     },
     "extraction": {
-      "threshold_to_remove_html_with_incomplete_image": 1,
+      "threshold_to_remove_html_with_incomplete_image": 5,
       "force_sleep_between_articles": true,
       "element_class_list": [
         "wbody",
