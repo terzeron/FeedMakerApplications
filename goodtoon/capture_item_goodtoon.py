@@ -82,7 +82,9 @@ def build_result_list(
     for link, raw_title in chapter_list:
         # 사이트가 제목 끝에 &nbsp;를 붙인다(2026-11-30). 엔티티를 풀고 공백을 지운 뒤 화수를 찾는다.
         # "67화 시즌1 최종화"처럼 화수 뒤에 글자가 붙는 회차도 있어 끝이 아닌 첫 N화를 쓴다.
-        m = re.search(r"(\d+)화", html.unescape(raw_title).replace("\xa0", " ").strip())
+        clean = html.unescape(raw_title).replace("\xa0", " ").strip()
+        # 회차 제목이 "010"처럼 숫자뿐인 작품도 있다(2026-11-30 불사신 혈량)
+        m = re.search(r"(\d+)화", clean) or re.fullmatch(r"0*(\d+)", clean)
         if not m:
             print(
                 f"Warning: skip chapter without number '{raw_title}' ({link})",
