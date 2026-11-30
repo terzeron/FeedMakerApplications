@@ -10,6 +10,7 @@
 목록(최신순)에서 먼저 나온 URL만 남긴다. 제목은 '작품명 N화'로 정규화한다.
 """
 
+import html
 import os
 import re
 import sys
@@ -79,7 +80,9 @@ def build_result_list(
     result_list: List[Tuple[str, str, int]] = []
     seen: set[int] = set()
     for link, raw_title in chapter_list:
-        m = re.search(r"(\d+)화$", raw_title)
+        # 사이트가 제목 끝에 &nbsp;를 붙인다(2026-11-30). 엔티티를 풀고 공백을 지운 뒤 화수를 찾는다.
+        # "67화 시즌1 최종화"처럼 화수 뒤에 글자가 붙는 회차도 있어 끝이 아닌 첫 N화를 쓴다.
+        m = re.search(r"(\d+)화", html.unescape(raw_title).replace("\xa0", " ").strip())
         if not m:
             print(
                 f"Warning: skip chapter without number '{raw_title}' ({link})",
