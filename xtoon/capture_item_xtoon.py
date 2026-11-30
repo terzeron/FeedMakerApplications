@@ -1,10 +1,13 @@
 #!/usr/bin/env python
 
 
+import html
+import json
 import os
 import sys
 import re
 import getopt
+from pathlib import Path
 from typing import List, Tuple
 from bin.feed_maker_util import IO
 
@@ -64,11 +67,62 @@ def render_lines(
     return lines
 
 
+def parse_feed_dir(argv: List[str]) -> Path:
+    """-f 피드 디렉터리. 없으면 현재 디렉터리."""
+    optlist, _ = getopt.getopt(argv, "f:n:")
+    for o, a in optlist:
+        if o == "-f":
+            return Path(a)
+    return Path.cwd()
+
+
+CHAPTER_ITEM_RE = re.compile(
+    r'href="(?P<link>https://[^"]+/chapters/\d+)"\s+data-chapter-id="\d+".{0,600}?'
+    r'text-\[13px\] font-semibold">(?P<title>[^<]+)</span>',
+    re.S,
+)
+
+
+def parse_more_chapters(fragment: str) -> List[Tuple[str, str]]:
+    """회차 목록 JSON의 html 조각에서 (link, title)을 뽑는다."""
+    return [(m.group("link"), html.unescape(m.group("title")).strip()) for m in CHAPTER_ITEM_RE.finditer(fragment)]
+
+
+def fetch_more_chapters(page: str, result_list: List[Tuple[str, str]], feed_dir_path: Path) -> List[Tuple[str, str]]:
+    """작품 페이지는 최신 20화만 담는다. data-chapters-url?page=N(JSON {"html": ...})을 끝까지 넘겨 나머지를 붙인다(2026-11-30)."""
+    m = re.search(r'data-chapters-url="(?P<url>https://[^"]+)"', page)
+    if not m:
+        return result_list
+    from bin.crawler import Crawler, Method  # 네트워크가 필요할 때만 불러온다(단위 테스트는 필요 없음)
+
+    url = m.group("url")
+    crawler = Crawler(dir_path=feed_dir_path, method=Method.GET, headers={"X-Requested-With": "XMLHttpRequest"})
+    seen = {link for link, _ in result_list}
+    out = list(result_list)
+    for page_no in range(2, 500):
+        body, error, _ = crawler.run(f"{url}?page={page_no}")
+        if not body:
+            print(f"Warning: can't get chapter page {page_no} from '{url}', {error}", file=sys.stderr)
+            break
+        try:
+            fragment = json.loads(body).get("html", "")
+        except ValueError:
+            break
+        new = [(link, title) for link, title in parse_more_chapters(fragment) if link not in seen]
+        if not new:
+            break
+        seen.update(link for link, _ in new)
+        out.extend(new)
+    return out
+
+
 def main() -> int:
     num_of_recent_feeds = parse_args(sys.argv[1:])
+    feed_dir_path = parse_feed_dir(sys.argv[1:])
 
     line_list = IO.read_stdin_as_line_list()
     result_list = parse_feed_list(line_list)
+    result_list = fetch_more_chapters("\n".join(line_list), result_list, feed_dir_path)
 
     for line in render_lines(result_list, num_of_recent_feeds):
         print(line)
