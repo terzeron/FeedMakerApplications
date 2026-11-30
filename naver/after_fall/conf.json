@@ -1,7 +1,7 @@
 {
   "configuration": {
     "collection": {
-      "item_capture_script": "../capture_item_naverwebtoon.py -n 10",
+      "item_capture_script": "../capture_item_naverwebtoon.py -n 5",
       "list_url_list": [
         "https://comic.naver.com/api/article/list?titleId=792694&sort=DESC"
       ],
@@ -25,7 +25,7 @@
       "copyright": "Copyright (c) NAVER Corp. All rights reserved.",
       "generator": "Terzeron's Feed Generator",
       "language": "ko",
-      "link": "https://terzeron.com/pontus.xml",
+      "link": "https://terzeron.com/after_fall.xml",
       "title": "극야3 - 애프터폴 :: 네이버"
     }
   }

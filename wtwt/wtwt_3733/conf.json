@@ -6,9 +6,9 @@
       "encoding": "cp949",
       "ignore_old_list": true,
       "is_completed": true,
-      "item_capture_script": "../capture_item_wtwt.py -n 1000",
+      "item_capture_script": "../capture_item_wtwt.py -n 100000",
       "list_url_list": [
-        "https://wftoon238.com/list?toon=71665"
+        "https://wftoon239.com/list?toon=3733"
       ],
       "sort_field_pattern": "num=(\\d+)\\t",
       "unit_size_per_day": 2,
@@ -31,9 +31,9 @@
       "copyright": "Copyright (c) W툰. All rights reserved.",
       "generator": "Terzeron's Feed Generator",
       "language": "ko",
-      "link": "https://terzeron.com/thug_prince_of_noble_family.xml",
-      "title": "남궁세가 건달공자 :: W툰",
-      "url_prefix_for_guid": "https://wtoon40.com"
+      "link": "https://terzeron.com/wtwt_3733.xml",
+      "title": "레그널 트리거::W툰",
+      "url_prefix_for_guid": "https://wftoon239.com"
     }
   }
 }

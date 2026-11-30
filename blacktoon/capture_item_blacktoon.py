@@ -1,0 +1,189 @@
+#!/usr/bin/env python
+
+"""블랙툰 작품 페이지에서 회차 목록을 'link<TAB>NNN. title'로 캡처한다.
+
+작품 페이지의 회차 목록은 HTML에 없다. 페이지 스크립트가
+'{inc_url1}/data/toonlist/{toonid}.js'의 'var clist = [...]'를 받아 jQuery로 그린다.
+headless 렌더링 결과에도 목록이 빠지는 경우가 있어, 페이지 HTML에서 데이터 호스트와
+toonid만 뽑고 clist를 직접 받는다. 데이터 호스트는 Referer가 없으면 403을 준다.
+
+번호는 od(사이트 회차 id) 오름차순 순번이다. 초기 회차 제목의 '0001 - ' 접두어는 뺀다.
+"""
+
+import os
+import re
+import sys
+import json
+import getopt
+from pathlib import Path
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
+
+from bin.crawler import Crawler, Method
+from bin.feed_maker_util import IO
+
+
+class Options(NamedTuple):
+    num_of_recent_feeds: int
+    feed_dir_path: Path
+
+
+class PageInfo(NamedTuple):
+    url_prefix: str
+    page_url: str
+    data_host: str
+    toon_id: str
+
+
+def parse_args(argv: List[str]) -> Options:
+    """명령행 인자에서 최근 피드 개수(-n)와 피드 디렉터리(-f)를 읽는다."""
+    num_of_recent_feeds = 1000
+    feed_dir_path = Path.cwd()
+    optlist, _ = getopt.getopt(argv, "n:f:")
+    for o, a in optlist:
+        if o == "-n":
+            num_of_recent_feeds = int(a)
+        elif o == "-f":
+            feed_dir_path = Path(a)
+    return Options(num_of_recent_feeds, feed_dir_path)
+
+
+def parse_page_info(html: str) -> Optional[PageInfo]:
+    """작품 페이지 HTML에서 og:url, inc_url1(데이터 호스트), toonid를 뽑는다."""
+    m_url = re.search(
+        r'<meta property="og:url" content="(?P<page_url>(?P<prefix>https?://[^/"]+)[^"]*)"',
+        html,
+    )
+    m_host = re.search(r'inc_url1\s*=\s*"(?P<host>https?://[^"]+?)/?"', html)
+    m_id = re.search(r"var\s+toonid\s*=\s*['\"](?P<id>\d+)['\"]", html)
+    if not (m_url and m_host and m_id):
+        return None
+    return PageInfo(
+        m_url.group("prefix"),
+        m_url.group("page_url"),
+        m_host.group("host"),
+        m_id.group("id"),
+    )
+
+
+def parse_clist(js_text: str) -> List[Dict[str, Any]]:
+    """'var clist = [...];' 스크립트에서 회차 목록 JSON을 꺼낸다."""
+    m = re.search(r"var\s+clist\s*=\s*(\[.*\])\s*;?\s*$", js_text, re.S)
+    if not m:
+        return []
+    return json.loads(m.group(1))
+
+
+def build_result_list(
+    clist: List[Dict[str, Any]], url_prefix: str, toon_id: str
+) -> List[Tuple[str, str, int]]:
+    """회차 목록을 최신순 (link, title, 순번)으로 만든다. 순번은 od 오름차순 1부터다."""
+    ordered = sorted(clist, key=lambda r: int(r["od"]))
+    result_list: List[Tuple[str, str, int]] = []
+    for num, r in enumerate(ordered, start=1):
+        link = f"{url_prefix}/webtoons/{toon_id}/{r['id']}.html"
+        title = re.sub(r"^\d+\s*-\s*", "", r["t"])
+        title = re.sub(r"\s+", " ", title).strip()
+        result_list.append((link, title, num))
+    result_list.reverse()
+    return result_list
+
+
+def render_lines(
+    result_list: List[Tuple[str, str, int]], num_of_recent_feeds: int
+) -> List[str]:
+    """'link\\tNNN. title' 라인 목록을 만든다."""
+    return [
+        "%s\t%03d. %s" % (link, num, title)
+        for link, title, num in result_list[:num_of_recent_feeds]
+    ]
+
+
+def fetch_clist(info: PageInfo, feed_dir_path: Path) -> List[Dict[str, Any]]:
+    """작품 페이지를 Referer로 붙여 데이터 호스트에서 clist를 받는다."""
+    url = f"{info.data_host}/data/toonlist/{info.toon_id}.js"
+    crawler = Crawler(
+        dir_path=feed_dir_path,
+        method=Method.GET,
+        headers={"Referer": info.url_prefix + "/"},
+    )
+    result, error, _ = crawler.run(url)
+    if not result:
+        print(f"Error: can't get toonlist from '{url}', {error}", file=sys.stderr)
+        return []
+    return parse_clist(result)
+
+
+def main() -> int:
+    options = parse_args(sys.argv[1:])
+    html = IO.read_stdin()
+    info = parse_page_info(html)
+    if not info:
+        print("Error: can't find og:url, inc_url1 or toonid in page", file=sys.stderr)
+        return -1
+
+    clist = fetch_clist(info, options.feed_dir_path)
+    result_list = build_result_list(clist, info.url_prefix, info.toon_id)
+    for line in render_lines(result_list, options.num_of_recent_feeds):
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    if os.environ.get("TEST", ""):
+        import unittest
+
+        class TestCaptureItemBlacktoon(unittest.TestCase):
+            PAGE = "\n".join(
+                [
+                    'inc_url1 = "https://ttjsde.speedwebgo.com";//toonlistjs',
+                    '<meta property="og:url" content="https://blacktoon510.com/webtoon/11925.html"></head>',
+                    "\tvar toonid = '11925';",
+                ]
+            )
+
+            # 실제 https://bjst.speedwebgo.com/data/toonlist/11925.js 의 앞 2개·뒤 2개 항목을 줄였다.
+            CLIST_JS = (
+                'var clist = [{"id":"1080944","t":"0001 - \\ub9c8\\uc778\\ud654\\uc0b0 1\\ud654","u":"\\/webtoons\\/11925\\/1080944.html","od":1080944,"d":"2022-07-29"},'
+                '{"id":"1080948","t":"0002 - \\ub9c8\\uc778\\ud654\\uc0b0 2\\ud654","u":"\\/webtoons\\/11925\\/1080948.html","od":1080948,"d":"2022-07-29"},'
+                '{"id":"1626884","t":"\\ub9c8\\uc778\\ud654\\uc0b0 89\\ud654","u":"\\/webtoons\\/11925\\/1626884.html","od":1626884,"d":"2026-06-30"},'
+                '{"id":"1626885","t":"\\ub9c8\\uc778\\ud654\\uc0b0 90\\ud654","u":"\\/webtoons\\/11925\\/1626885.html","od":1626885,"d":"2026-06-30"}];'
+            )
+
+            def test_parse_args(self):
+                self.assertEqual(
+                    parse_args(["-n", "10", "-f", "/x"]), Options(10, Path("/x"))
+                )
+
+            def test_parse_page_info(self):
+                self.assertEqual(
+                    parse_page_info(self.PAGE),
+                    PageInfo(
+                        "https://blacktoon510.com",
+                        "https://blacktoon510.com/webtoon/11925.html",
+                        "https://ttjsde.speedwebgo.com",
+                        "11925",
+                    ),
+                )
+
+            def test_parse_page_info_missing(self):
+                self.assertIsNone(parse_page_info("<html></html>"))
+
+            def test_parse_clist_invalid(self):
+                self.assertEqual(parse_clist("var x = 1;"), [])
+
+            def test_end_to_end(self):
+                result = build_result_list(
+                    parse_clist(self.CLIST_JS), "https://blacktoon510.com", "11925"
+                )
+                self.assertEqual(
+                    render_lines(result, 3),
+                    [
+                        "https://blacktoon510.com/webtoons/11925/1626885.html\t004. 마인화산 90화",
+                        "https://blacktoon510.com/webtoons/11925/1626884.html\t003. 마인화산 89화",
+                        "https://blacktoon510.com/webtoons/11925/1080948.html\t002. 마인화산 2화",
+                    ],
+                )
+
+        sys.exit(unittest.main())
+    else:
+        sys.exit(main())
