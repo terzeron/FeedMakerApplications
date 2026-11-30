@@ -1,0 +1,38 @@
+{
+  "configuration": {
+    "collection": {
+      "ignore_old_list": true,
+      "is_completed": false,
+      "item_capture_script": "../capture_item_goodtoon.py -n 10",
+      "render_js": false,
+      "list_url_list": [
+        "https://www.goodtoon013.com/manga/gt-16757/"
+      ],
+      "sort_field_pattern": "\\t(\\d+)",
+      "unit_size_per_day": 2,
+      "num_retries": 3,
+      "retry_sleep": 10,
+      "window_size": 10
+    },
+    "extraction": {
+      "render_js": false,
+      "threshold_to_remove_html_with_incomplete_image": 5,
+      "element_class_list": [
+        "wp-manga-chapter-img"
+      ],
+      "post_process_script_list": [
+        "download_image.py",
+        "merge_and_split.py -H 4320 -w 200 -b 10 -t 0.01 -a 10 -c blackorwhite -q 75"
+      ],
+      "force_sleep_between_articles": true
+    },
+    "rss": {
+      "copyright": "Copyright (c) GoodToon. All rights reserved.",
+      "generator": "Terzeron's Feed Generator",
+      "language": "ko",
+      "link": "https://terzeron.com/suspicious_young_master_top_ten_master.xml",
+      "title": "수상한 소공자는 천하십대고수 :: 굿툰",
+      "url_prefix_for_guid": "https://www.goodtoon013.com"
+    }
+  }
+}
