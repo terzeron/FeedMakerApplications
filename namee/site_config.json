@@ -1,0 +1,8 @@
+{
+  "encoding": "utf8",
+  "keyword": "나미툰",
+  "num_retries": 3,
+  "render_js": false,
+  "timeout": 120,
+  "url": "https://namee136.asia/"
+}

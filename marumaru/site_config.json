@@ -1,0 +1,13 @@
+{
+  "encoding": "utf8",
+  "keyword": "천재 무림 트레이너",
+  "num_retries": 3,
+  "render_js": false,
+  "timeout": 120,
+  "url": "https://marumaru113.com/api/search?q=%EB%AC%B4%EB%A6%BC&page=0&sort=LATEST",
+  "headers": {
+    "Accept": "application/json",
+    "X-Site": "marumaru"
+  },
+  "require_domain_in_response": false
+}
