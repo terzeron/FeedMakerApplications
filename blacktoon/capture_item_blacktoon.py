@@ -15,6 +15,7 @@ import re
 import sys
 import json
 import getopt
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
@@ -98,9 +99,17 @@ def render_lines(
     ]
 
 
+def make_toonlist_url(info: PageInfo, now: datetime) -> str:
+    """clist URL에 사이트와 같은 'v=s_YYYYmmddHHMM' 쿼리를 붙인다.
+
+    쿼리가 없으면 Cloudflare 엣지 캐시(max-age 1년)가 오래된 clist를 돌려준다.
+    """
+    return f"{info.data_host}/data/toonlist/{info.toon_id}.js?v=s_{now:%Y%m%d%H%M}"
+
+
 def fetch_clist(info: PageInfo, feed_dir_path: Path) -> List[Dict[str, Any]]:
     """작품 페이지를 Referer로 붙여 데이터 호스트에서 clist를 받는다."""
-    url = f"{info.data_host}/data/toonlist/{info.toon_id}.js"
+    url = make_toonlist_url(info, datetime.now())
     crawler = Crawler(
         dir_path=feed_dir_path,
         method=Method.GET,
@@ -167,6 +176,13 @@ if __name__ == "__main__":
 
             def test_parse_page_info_missing(self):
                 self.assertIsNone(parse_page_info("<html></html>"))
+
+            def test_make_toonlist_url(self):
+                info = parse_page_info(self.PAGE)
+                self.assertEqual(
+                    make_toonlist_url(info, datetime(2026, 12, 2, 23, 15)),
+                    "https://ttjsde.speedwebgo.com/data/toonlist/11925.js?v=s_202612022315",
+                )
 
             def test_parse_clist_invalid(self):
                 self.assertEqual(parse_clist("var x = 1;"), [])
