@@ -42,7 +42,7 @@ AGENTS.md
 CLAUDE.md
 .playwright-mcp/
 
-# webtoon_crawler_maker가 만들고 지우는 임시 피드(FEED_NAME_RE와 같은 접두어)
+# 배치가 만들고 지우는 임시 피드(webtoon_crawler_maker FEED_NAME_RE 접두어와 naver nwt_)
 /*/wtwt_[0-9]*/
 /*/wfwf_[0-9]*/
 /*/bt_[0-9]*/
@@ -52,3 +52,4 @@ CLAUDE.md
 /*/mm_[0-9]*/
 /*/ct_[0-9]*/
 /*/yt_[0-9]*/
+/*/nwt_[0-9]*/
