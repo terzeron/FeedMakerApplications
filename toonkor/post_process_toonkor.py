@@ -43,9 +43,19 @@ def extract_image_html(page_html: str, page_url: str) -> str:
     return "\n".join(lines)
 
 
-def validate_downloaded_images(content: str, image_dir: Path, image_url: str) -> str:
-    """이미지 누락을 병합 전에 감지해 불완전한 회차의 RSS 생성을 막는다."""
-    images = BeautifulSoup(content, "html.parser").select("img")
+def validate_downloaded_images(
+    content: str, image_dir: Path, image_url: str, not_found_url: str
+) -> str:
+    """이미지 누락을 병합 전에 감지해 불완전한 회차의 RSS 생성을 막는다.
+
+    원본에 없는 이미지(download_image.py의 대체 이미지)는 허용 개수를
+    프레임워크의 threshold_to_remove_html_with_incomplete_image로 판단하므로 통과시킨다.
+    """
+    images = [
+        image
+        for image in BeautifulSoup(content, "html.parser").select("img")
+        if image.get("src") != not_found_url
+    ]
     if not images:
         raise ValueError("downloaded episode has no images")
     for image in images:
@@ -95,12 +105,13 @@ def main() -> int:
         if any(option == "--download-images" for option, _ in opts):
             result = download_images(content, feed_dir, args[0])
         elif any(option == "--verify-images" for option, _ in opts):
-            from bin.feed_maker_util import Env
+            from bin.feed_maker_util import Env, FileManager
 
             result = validate_downloaded_images(
                 content,
                 Path(Env.get("WEB_SERVICE_IMAGE_DIR_PREFIX")) / feed_dir.name,
                 Env.get("WEB_SERVICE_IMAGE_URL_PREFIX") + "/" + feed_dir.name,
+                FileManager.IMAGE_NOT_FOUND_IMAGE_URL,
             )
         else:
             result = extract_image_html(content, args[0])
