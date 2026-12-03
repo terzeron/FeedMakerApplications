@@ -41,3 +41,14 @@ graphify-out/
 AGENTS.md
 CLAUDE.md
 .playwright-mcp/
+
+# webtoon_crawler_maker가 만들고 지우는 임시 피드(FEED_NAME_RE와 같은 접두어)
+/*/wtwt_[0-9]*/
+/*/wfwf_[0-9]*/
+/*/bt_[0-9]*/
+/*/xt_[0-9]*/
+/*/tk_[0-9]*/
+/*/nm_[0-9]*/
+/*/mm_[0-9]*/
+/*/ct_[0-9]*/
+/*/yt_[0-9]*/
