@@ -11,17 +11,41 @@ from bs4 import BeautifulSoup
 from bin.crawler import Crawler
 from capture_item_manga import read_json
 
+# 사이트가 아직 이미지를 만들지 않은 회차 표시. 이미지 태그가 없어 download_image.py를 그대로 지나고,
+# 마지막 단계 post_process_toonkor.py --verify-images가 대체 이미지로 바꾼다.
+NOT_READY_MARKER = "<!-- episode images are not ready -->"
+
 
 def extract_images(site: str, content: str, page_url: str) -> str:
     if site == "marumaru":
         data = read_json(content)
-        if not data.get("ok") or not data.get("item", {}).get("ready"):
-            raise ValueError("episode images are not ready")
-        sources = [block["url"] for block in data["item"]["body"] if block.get("kind") == "image"]
+        if not data.get("ok"):
+            raise ValueError("episode API returned an error")
+        item = data.get("item") or {}
+        sources = (
+            [
+                block["url"]
+                for block in item.get("body") or []
+                if block.get("kind") == "image"
+            ]
+            if item.get("ready")
+            else []
+        )
+        if not sources:
+            # 준비 안 된 회차(ready=false, 본문이 '이미지 처리 중'뿐)도 추출을 끝낸다.
+            # 회차는 newlist에 남고 이미지 누락 회차로 기록되어 후속 작업이 누락으로 인지한다.
+            return '<meta charset="utf-8">\n' + NOT_READY_MARKER
     else:
-        selectors = {"comictt": ".fmans_image-view > img[data-original]", "namee": ".list_p_img img", "yatoon": ".viewer-images img"}
+        selectors = {
+            "comictt": ".fmans_image-view > img[data-original]",
+            "namee": ".list_p_img img",
+            "yatoon": ".viewer-images img",
+        }
         soup = BeautifulSoup(content, "html.parser")
-        sources = [image.get("data-original") or image.get("data-src") or image.get("src") for image in soup.select(selectors[site])]
+        sources = [
+            image.get("data-original") or image.get("data-src") or image.get("src")
+            for image in soup.select(selectors[site])
+        ]
     if not sources:
         raise ValueError("episode has no images")
     lines = ['<meta charset="utf-8">']
@@ -47,8 +71,16 @@ def main() -> int:
             episode_id = urlsplit(args.url).path.rstrip("/").rsplit("/", 1)[-1]
             if not episode_id.isdecimal():
                 raise ValueError("invalid episode ID")
-            api_url = "https://api.storagewebtoon.store/api/v1/reader/A2/episodes/" + episode_id
-            crawler = Crawler(dir_path=args.f, timeout=60, num_retries=1, headers={"Accept": "application/json"})
+            api_url = (
+                "https://api.storagewebtoon.store/api/v1/reader/A2/episodes/"
+                + episode_id
+            )
+            crawler = Crawler(
+                dir_path=args.f,
+                timeout=60,
+                num_retries=1,
+                headers={"Accept": "application/json"},
+            )
             content, error, _ = crawler.run(api_url)
             if not content:
                 raise ValueError(error or "episode API is empty")

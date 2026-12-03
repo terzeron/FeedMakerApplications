@@ -13,6 +13,9 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 from PIL import Image
 
+# post_process_manga.py의 NOT_READY_MARKER와 같은 값이어야 한다.
+NOT_READY_MARKER = "<!-- episode images are not ready -->"
+
 
 def extract_image_html(page_html: str, page_url: str) -> str:
     soup = BeautifulSoup(page_html, "html.parser")
@@ -57,6 +60,10 @@ def validate_downloaded_images(
         if image.get("src") != not_found_url
     ]
     if not images:
+        # post_process_manga.py가 표시한 준비 안 된 회차는 대체 이미지 1장으로 끝낸다.
+        # 프레임워크와 후속 작업이 이 html을 이미지 누락 회차로 인지한다.
+        if NOT_READY_MARKER in content:
+            return f"{content}\n<img src='{not_found_url}' alt='episode images are not ready'/>"
         raise ValueError("downloaded episode has no images")
     for image in images:
         src = str(image.get("src", ""))
