@@ -48,12 +48,26 @@ def parse_args(argv: List[str]) -> Options:
     return Options(num_of_recent_feeds, feed_dir_path)
 
 
-def parse_page_info(html: str) -> Optional[PageInfo]:
-    """작품 페이지 HTML에서 og:url, inc_url1(데이터 호스트), toonid를 뽑는다."""
-    m_url = re.search(
-        r'<meta property="og:url" content="(?P<page_url>(?P<prefix>https?://[^/"]+)[^"]*)"',
-        html,
-    )
+URL_RE = r"(?P<page_url>(?P<prefix>https?://[^/\"]+)[^\"]*)"
+
+
+def read_list_url(feed_dir_path: Path) -> Optional[str]:
+    """피드 conf.json의 첫 목록 URL. 페이지에 og:url이 없을 때 쓴다."""
+    try:
+        conf = json.loads((feed_dir_path / "conf.json").read_text(encoding="utf-8"))
+        return conf["configuration"]["collection"]["list_url_list"][0]
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def parse_page_info(html: str, fallback_url: Optional[str] = None) -> Optional[PageInfo]:
+    """작품 페이지 HTML에서 og:url, inc_url1(데이터 호스트), toonid를 뽑는다.
+
+    2026-12-03 사이트가 og:url 메타 태그를 뺐다. og:url이 없으면 fallback_url(피드 목록 URL)을 쓴다.
+    """
+    m_url = re.search(r'<meta property="og:url" content="' + URL_RE + '"', html)
+    if not m_url and fallback_url:
+        m_url = re.fullmatch(URL_RE, fallback_url)
     m_host = re.search(r'inc_url1\s*=\s*"(?P<host>https?://[^"]+?)/?"', html)
     m_id = re.search(r"var\s+toonid\s*=\s*['\"](?P<id>\d+)['\"]", html)
     if not (m_url and m_host and m_id):
@@ -125,7 +139,7 @@ def fetch_clist(info: PageInfo, feed_dir_path: Path) -> List[Dict[str, Any]]:
 def main() -> int:
     options = parse_args(sys.argv[1:])
     html = IO.read_stdin()
-    info = parse_page_info(html)
+    info = parse_page_info(html, read_list_url(options.feed_dir_path))
     if not info:
         print("Error: can't find og:url, inc_url1 or toonid in page", file=sys.stderr)
         return -1
@@ -169,6 +183,21 @@ if __name__ == "__main__":
                     PageInfo(
                         "https://blacktoon510.com",
                         "https://blacktoon510.com/webtoon/11925.html",
+                        "https://ttjsde.speedwebgo.com",
+                        "11925",
+                    ),
+                )
+
+            def test_parse_page_info_fallback_url(self):
+                page = self.PAGE.replace(
+                    '<meta property="og:url" content="https://blacktoon510.com/webtoon/11925.html">', ""
+                )
+                self.assertIsNone(parse_page_info(page))
+                self.assertEqual(
+                    parse_page_info(page, "https://blacktoon512.com/webtoon/11925.html"),
+                    PageInfo(
+                        "https://blacktoon512.com",
+                        "https://blacktoon512.com/webtoon/11925.html",
                         "https://ttjsde.speedwebgo.com",
                         "11925",
                     ),
