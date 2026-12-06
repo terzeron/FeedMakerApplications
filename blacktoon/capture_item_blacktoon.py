@@ -7,6 +7,9 @@
 headless 렌더링 결과에도 목록이 빠지는 경우가 있어, 페이지 HTML에서 데이터 호스트와
 toonid만 뽑고 clist를 직접 받는다. 데이터 호스트는 Referer가 없으면 403을 준다.
 
+2026-12-06: 페이지 HTML의 inc_url1 기본값(speedwebgo.com)은 DNS가 사라졌다. 브라우저는 뒤에 읽는
+'{사이트}/data/config.js'가 덮어쓴 inc_url1(gotubex.com)을 쓴다. config.js 값을 먼저 쓰고, 못 받으면 HTML 값을 쓴다.
+
 번호는 od(사이트 회차 id) 오름차순 순번이다. 초기 회차 제목의 '0001 - ' 접두어는 뺀다.
 """
 
@@ -80,6 +83,24 @@ def parse_page_info(html: str, fallback_url: Optional[str] = None) -> Optional[P
     )
 
 
+def parse_config_host(js_text: str) -> Optional[str]:
+    """'/data/config.js'의 inc_url1(목록 데이터 호스트). 없으면 None."""
+    m = re.search(r'inc_url1\s*=\s*"(?P<host>https?://[^"]+?)/?"', js_text or "")
+    return m.group("host") if m else None
+
+
+def resolve_data_host(info: PageInfo, feed_dir_path: Path) -> PageInfo:
+    """config.js의 inc_url1이 있으면 그 호스트로 바꾼 PageInfo를 돌려준다."""
+    crawler = Crawler(
+        dir_path=feed_dir_path,
+        method=Method.GET,
+        headers={"Referer": info.url_prefix + "/"},
+    )
+    result, _, _ = crawler.run(f"{info.url_prefix}/data/config.js")
+    host = parse_config_host(result) if result else None
+    return info._replace(data_host=host) if host else info
+
+
 def parse_clist(js_text: str) -> List[Dict[str, Any]]:
     """'var clist = [...];' 스크립트에서 회차 목록 JSON을 꺼낸다."""
     m = re.search(r"var\s+clist\s*=\s*(\[.*\])\s*;?\s*$", js_text, re.S)
@@ -144,6 +165,7 @@ def main() -> int:
         print("Error: can't find og:url, inc_url1 or toonid in page", file=sys.stderr)
         return -1
 
+    info = resolve_data_host(info, options.feed_dir_path)
     clist = fetch_clist(info, options.feed_dir_path)
     result_list = build_result_list(clist, info.url_prefix, info.toon_id)
     for line in render_lines(result_list, options.num_of_recent_feeds):
@@ -212,6 +234,12 @@ if __name__ == "__main__":
                     make_toonlist_url(info, datetime(2026, 12, 2, 23, 15)),
                     "https://ttjsde.speedwebgo.com/data/toonlist/11925.js?v=s_202612022315",
                 )
+
+            def test_parse_config_host(self):
+                cfg = 'inc_url = "https://djs.gotubex.com";//s\r\ninc_url1 = "https://bjst.gotubex.com";//toonlistjs\r\n'
+                self.assertEqual(parse_config_host(cfg), "https://bjst.gotubex.com")
+                self.assertIsNone(parse_config_host("var site_url = 'x';"))
+                self.assertIsNone(parse_config_host(None))
 
             def test_parse_clist_invalid(self):
                 self.assertEqual(parse_clist("var x = 1;"), [])
