@@ -13,7 +13,7 @@
       "num_retries": 2
     },
     "extraction": {
-      "threshold_to_remove_html_with_incomplete_image": 5,
+      "threshold_to_remove_html_with_incomplete_image": 1,
       "post_process_script_list": [
         "../post_process_toonkor.py",
         "download_image.py",
