@@ -4,7 +4,7 @@
   "num_retries": 3,
   "render_js": false,
   "timeout": 120,
-  "url": "https://marumaru113.com/api/search?q=%EB%AC%B4%EB%A6%BC&page=0&sort=LATEST",
+  "url": "https://marumaru114.com/api/search?q=%EB%AC%B4%EB%A6%BC&page=0&sort=LATEST",
   "headers": {
     "Accept": "application/json",
     "X-Site": "marumaru"
